@@ -59,6 +59,7 @@ pub fn main(init: std.process.Init) !void {
         9 => try @import("day9.zig").run(stdout, allocator, day, content),
         10 => try @import("day10.zig").run(stdout, allocator, day, content),
         11 => try @import("day11.zig").run(stdout, allocator, day, content),
+        12 => try @import("day12.zig").run(stdout, allocator, day, content),
         else => {
             try stderr.print("Day {d} is not implemented.\n", .{day});
         },
