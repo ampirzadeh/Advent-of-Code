@@ -1,5 +1,12 @@
 const std = @import("std");
-const SolutionRunner = @import("root.zig").SolutionRunner;
+const Allocator = std.mem.Allocator;
+const Writer = *std.Io.Writer;
+
+pub fn run(out: Writer, allocator: Allocator, day: u8, input: []const u8) !void {
+    const p1 = try part1(allocator, input);
+    const p2 = try part2(allocator, input);
+    try out.print("Solution for day {d}:\nPart 1: {}\nPart 2: {}\n", .{ day, p1, p2 });
+}
 
 const Dimensions = struct {
     length: usize,
@@ -17,7 +24,7 @@ fn getDimensions(line: []const u8) !Dimensions {
     };
 }
 
-pub fn part1(_: SolutionRunner, input: []const u8) !usize {
+pub fn part1(_: Allocator, input: []const u8) !usize {
     var total: usize = 0;
     var lines = std.mem.splitScalar(u8, input, '\n');
 
@@ -34,7 +41,7 @@ pub fn part1(_: SolutionRunner, input: []const u8) !usize {
     return total;
 }
 
-pub fn part2(_: SolutionRunner, input: []const u8) !usize {
+pub fn part2(_: Allocator, input: []const u8) !usize {
     var total: usize = 0;
 
     var lines = std.mem.splitScalar(u8, input, '\n');

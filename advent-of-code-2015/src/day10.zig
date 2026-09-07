@@ -1,7 +1,14 @@
 /// For information about how this actually works
 /// take a look at https://en.wikipedia.org/wiki/Look-and-say_sequence#Cosmological_decay
 const std = @import("std");
-const SolutionRunner = @import("root.zig").SolutionRunner;
+const Allocator = std.mem.Allocator;
+const Writer = *std.Io.Writer;
+
+pub fn run(out: Writer, allocator: Allocator, day: u8, input: []const u8) !void {
+    const p1 = try part1(allocator, input);
+    const p2 = try part2(allocator, input);
+    try out.print("Solution for day {d}:\nPart 1: {}\nPart 2: {}\n", .{ day, p1, p2 });
+}
 
 const DecayInfo = struct {
     const Self = @This();
@@ -115,22 +122,22 @@ inline fn findStartingElement(input: []const u8) !usize {
     @panic("I guessed that all inputs to this problem are single-element sequences, but your input is not one; so either I am wrong (reach out and let me know please :) or your input is invalid");
 }
 
-fn solve(sr: SolutionRunner, input: []const u8, iterationCount: usize) !usize {
+fn solve(allocator: Allocator, input: []const u8, iterationCount: usize) !usize {
     const start = try findStartingElement(std.mem.trim(u8, input, " \r\t\n"));
 
     var in: std.ArrayList(usize) = .empty;
-    defer in.deinit(sr.allocator);
-    try in.append(sr.allocator, start);
+    defer in.deinit(allocator);
+    try in.append(allocator, start);
 
     var out: std.ArrayList(usize) = .empty;
-    defer out.deinit(sr.allocator);
+    defer out.deinit(allocator);
 
     for (0..iterationCount) |_| {
         for (in.items) |item| {
             const decaysInto = atomDecayTable[item];
 
             for (decaysInto.decaysInto) |decay| {
-                if (decay) |d| try out.append(sr.allocator, d) else break;
+                if (decay) |d| try out.append(allocator, d) else break;
             }
         }
 
@@ -147,10 +154,10 @@ fn solve(sr: SolutionRunner, input: []const u8, iterationCount: usize) !usize {
     return res;
 }
 
-pub fn part1(sr: SolutionRunner, input: []const u8) !usize {
-    return solve(sr, input, 40);
+pub fn part1(allocator: Allocator, input: []const u8) !usize {
+    return solve(allocator, input, 40);
 }
 
-pub fn part2(sr: SolutionRunner, input: []const u8) !usize {
-    return solve(sr, input, 50);
+pub fn part2(allocator: Allocator, input: []const u8) !usize {
+    return solve(allocator, input, 50);
 }

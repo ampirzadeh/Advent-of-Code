@@ -1,8 +1,15 @@
 // Hamiltonian Path
 
 const std = @import("std");
-const SolutionRunner = @import("root.zig").SolutionRunner;
+const Allocator = std.mem.Allocator;
+const Writer = *std.Io.Writer;
 const Graph = @import("lib.zig").Graph;
+
+pub fn run(out: Writer, allocator: Allocator, day: u8, input: []const u8) !void {
+    const p1 = try part1(allocator, input);
+    const p2 = try part2(allocator, input);
+    try out.print("Solution for day {d}:\nPart 1: {}\nPart 2: {}\n", .{ day, p1, p2 });
+}
 
 const MyGraph = Graph([]const u8, i32);
 
@@ -98,20 +105,20 @@ fn buildDp(allocator: std.mem.Allocator, myGraph: *MyGraph, wanted: enum { max_r
     return result;
 }
 
-pub fn part1(sr: SolutionRunner, input: []const u8) !i32 {
-    var myGraph = try buildGraph(input, sr.allocator);
+pub fn part1(allocator: Allocator, input: []const u8) !i32 {
+    var myGraph = try buildGraph(input, allocator);
     defer myGraph.deinit();
 
-    const result = try buildDp(sr.allocator, &myGraph, .min_route);
+    const result = try buildDp(allocator, &myGraph, .min_route);
 
     return result;
 }
 
-pub fn part2(sr: SolutionRunner, input: []const u8) !i32 {
-    var myGraph = try buildGraph(input, sr.allocator);
+pub fn part2(allocator: Allocator, input: []const u8) !i32 {
+    var myGraph = try buildGraph(input, allocator);
     defer myGraph.deinit();
 
-    const result = try buildDp(sr.allocator, &myGraph, .max_route);
+    const result = try buildDp(allocator, &myGraph, .max_route);
 
     return result;
 }

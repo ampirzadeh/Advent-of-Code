@@ -1,5 +1,12 @@
 const std = @import("std");
-const SolutionRunner = @import("root.zig").SolutionRunner;
+const Allocator = std.mem.Allocator;
+const Writer = *std.Io.Writer;
+
+pub fn run(out: Writer, allocator: Allocator, day: u8, input: []const u8) !void {
+    const p1 = try part1(allocator, input);
+    const p2 = try part2(allocator, input);
+    try out.print("Solution for day {d}:\nPart 1: {}\nPart 2: {}\n", .{ day, p1, p2 });
+}
 
 const MD5Hash = [16]u8;
 
@@ -13,7 +20,7 @@ fn hash(input: []const u8, num: usize) !MD5Hash {
     return md5_hash;
 }
 
-pub fn part1(_: SolutionRunner, input: []const u8) !usize {
+pub fn part1(_: Allocator, input: []const u8) !usize {
     const trimmedInput = std.mem.trimEnd(u8, input, &[_]u8{'\n'});
 
     for (0..std.math.maxInt(i32)) |i| {
@@ -27,7 +34,7 @@ pub fn part1(_: SolutionRunner, input: []const u8) !usize {
     unreachable;
 }
 
-pub fn part2(_: SolutionRunner, input: []const u8) !usize {
+pub fn part2(_: Allocator, input: []const u8) !usize {
     const trimmedInput = std.mem.trimEnd(u8, input, &[_]u8{'\n'});
 
     for (0..std.math.maxInt(i32)) |i| {

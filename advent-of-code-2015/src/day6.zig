@@ -1,5 +1,12 @@
 const std = @import("std");
-const SolutionRunner = @import("root.zig").SolutionRunner;
+const Allocator = std.mem.Allocator;
+const Writer = *std.Io.Writer;
+
+pub fn run(out: Writer, allocator: Allocator, day: u8, input: []const u8) !void {
+    const p1 = try part1(allocator, input);
+    const p2 = try part2(allocator, input);
+    try out.print("Solution for day {d}:\nPart 1: {}\nPart 2: {}\n", .{ day, p1, p2 });
+}
 const Vector2 = @import("lib.zig").Vector2;
 
 const startsWith = std.mem.startsWith;
@@ -55,7 +62,7 @@ fn parseInstruction(line: []const u8) !Instruction {
     };
 }
 
-pub fn part1(_: SolutionRunner, input: []const u8) !i32 {
+pub fn part1(_: Allocator, input: []const u8) !i32 {
     var lines = splitScalar(u8, input, '\n');
 
     const Grid = [1000][1000]bool;
@@ -92,7 +99,7 @@ pub fn part1(_: SolutionRunner, input: []const u8) !i32 {
     return count;
 }
 
-pub fn part2(_: SolutionRunner, input: []const u8) !i32 {
+pub fn part2(_: Allocator, input: []const u8) !i32 {
     var lines = splitScalar(u8, input, '\n');
 
     const Grid = [1000][1000]i32;

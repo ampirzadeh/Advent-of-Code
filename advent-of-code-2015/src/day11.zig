@@ -1,5 +1,14 @@
 const std = @import("std");
-const SolutionRunner = @import("root.zig").SolutionRunner;
+const Allocator = std.mem.Allocator;
+const Writer = *std.Io.Writer;
+
+pub fn run(out: Writer, allocator: Allocator, day: u8, input: []const u8) !void {
+    const p1 = try part1(allocator, input);
+    const p2 = try part2(allocator, input);
+    try out.print("Solution for day {d}:\nPart 1: {s}\nPart 2: {s}\n", .{ day, p1, p2 });
+    allocator.free(p1);
+    allocator.free(p2);
+}
 
 fn incrementString(allocator: std.mem.Allocator, num: *std.ArrayList(u8)) !void {
     // add one
@@ -49,24 +58,25 @@ fn isValid(num: *std.ArrayList(u8)) bool {
     return containsIncreasingTriple and (containsOnePair != null) and containsTwoPairs;
 }
 
-pub fn part1(sr: SolutionRunner, input: []const u8) !u8 {
-    var a: std.ArrayList(u8) = try .initCapacity(sr.allocator, input.len + 1);
-    defer a.deinit(sr.allocator);
+fn nextPassword(allocator: Allocator, start: []const u8) ![]const u8 {
+    var a: std.ArrayList(u8) = try .initCapacity(allocator, start.len + 1);
+    try a.appendSlice(allocator, start);
 
-    for (input) |c| if (c != '\n')
-        try a.append(sr.allocator, c);
-
-    while (isValid(&a) == false) {
-        _ = try incrementString(sr.allocator, &a);
+    while (true) {
+        _ = try incrementString(allocator, &a);
+        if (isValid(&a)) break;
     }
 
-    std.debug.print("{s} \n", .{a.items});
-
-    return 0;
+    return try a.toOwnedSlice(allocator);
 }
 
-pub fn part2(sr: SolutionRunner, input: []const u8) !usize {
-    _ = input;
-    _ = sr;
-    return 0;
+pub fn part1(allocator: Allocator, input: []const u8) ![]const u8 {
+    const start = std.mem.trim(u8, input, " \r\t\n");
+    return nextPassword(allocator, start);
+}
+
+pub fn part2(allocator: Allocator, input: []const u8) ![]const u8 {
+    const p1 = try part1(allocator, input);
+    defer allocator.free(p1);
+    return nextPassword(allocator, p1);
 }

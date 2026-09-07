@@ -1,5 +1,12 @@
 const std = @import("std");
-const SolutionRunner = @import("root.zig").SolutionRunner;
+const Allocator = std.mem.Allocator;
+const Writer = *std.Io.Writer;
+
+pub fn run(out: Writer, allocator: Allocator, day: u8, input: []const u8) !void {
+    const p1 = try part1(allocator, input);
+    const p2 = try part2(allocator, input);
+    try out.print("Solution for day {d}:\nPart 1: {}\nPart 2: {}\n", .{ day, p1, p2 });
+}
 
 // Maps each wire name to its raw expression (e.g. "x AND y", "42", "NOT q").
 const WireMap = std.StringHashMap([]const u8);
@@ -32,10 +39,10 @@ fn resolve(wires: *WireMap, cache: *Cache, name: []const u8) !u16 {
     return val;
 }
 
-fn buildWires(sr: SolutionRunner, input: []const u8) !WireMap {
+fn buildWires(allocator: Allocator, input: []const u8) !WireMap {
     var lines = std.mem.splitScalar(u8, input, '\n');
 
-    var wires: WireMap = .init(sr.allocator);
+    var wires: WireMap = .init(allocator);
 
     while (lines.next()) |line| {
         if (line.len == 0) continue;
@@ -51,18 +58,18 @@ fn buildWires(sr: SolutionRunner, input: []const u8) !WireMap {
     return wires;
 }
 
-pub fn part1(sr: SolutionRunner, input: []const u8) !u16 {
-    var wires = try buildWires(sr, input);
+pub fn part1(allocator: Allocator, input: []const u8) !u16 {
+    var wires = try buildWires(allocator, input);
 
-    var cache: Cache = .init(sr.allocator);
+    var cache: Cache = .init(allocator);
 
     return try resolve(&wires, &cache, "a");
 }
 
-pub fn part2(sr: SolutionRunner, input: []const u8) !u16 {
-    var wires = try buildWires(sr, input);
+pub fn part2(allocator: Allocator, input: []const u8) !u16 {
+    var wires = try buildWires(allocator, input);
 
-    var cache: Cache = .init(sr.allocator);
+    var cache: Cache = .init(allocator);
 
     const a_val = try resolve(&wires, &cache, "a");
     cache.clearRetainingCapacity();

@@ -3,7 +3,6 @@ const Io = std.Io;
 
 const root = @import("root.zig");
 const helpText = root.helpText;
-const SolutionRunner = root.SolutionRunner;
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -43,11 +42,6 @@ pub fn main(init: std.process.Init) !void {
         return;
     };
 
-    const runner = SolutionRunner{
-        .allocator = allocator,
-        .io = io,
-    };
-
     const input_path = try std.fmt.allocPrint(allocator, "inputs/day{d}.txt", .{day});
     defer allocator.free(input_path);
 
@@ -55,16 +49,16 @@ pub fn main(init: std.process.Init) !void {
     defer allocator.free(content);
 
     switch (day) {
-        1 => try runner.run(@import("day1.zig"), day, content),
-        2 => try runner.run(@import("day2.zig"), day, content),
-        4 => try runner.run(@import("day4.zig"), day, content),
-        5 => try runner.run(@import("day5.zig"), day, content),
-        6 => try runner.run(@import("day6.zig"), day, content),
-        7 => try runner.run(@import("day7.zig"), day, content),
-        8 => try runner.run(@import("day8.zig"), day, content),
-        9 => try runner.run(@import("day9.zig"), day, content),
-        10 => try runner.run(@import("day10.zig"), day, content),
-        11 => try runner.run(@import("day11.zig"), day, content),
+        1 => try @import("day1.zig").run(stdout, allocator, day, content),
+        2 => try @import("day2.zig").run(stdout, allocator, day, content),
+        4 => try @import("day4.zig").run(stdout, allocator, day, content),
+        5 => try @import("day5.zig").run(stdout, allocator, day, content),
+        6 => try @import("day6.zig").run(stdout, allocator, day, content),
+        7 => try @import("day7.zig").run(stdout, allocator, day, content),
+        8 => try @import("day8.zig").run(stdout, allocator, day, content),
+        9 => try @import("day9.zig").run(stdout, allocator, day, content),
+        10 => try @import("day10.zig").run(stdout, allocator, day, content),
+        11 => try @import("day11.zig").run(stdout, allocator, day, content),
         else => {
             try stderr.print("Day {d} is not implemented.\n", .{day});
         },
