@@ -1,5 +1,6 @@
 use advent_of_code_2026::Solution;
 use day1::Day1;
+use day3::Day3;
 use std::{
     env,
     fs::{self},
@@ -7,6 +8,7 @@ use std::{
 };
 
 mod day1;
+mod day3;
 
 fn file(day_number: usize) -> String {
     let path = PathBuf::from(format!("src/data/day{}.txt", day_number));
@@ -17,7 +19,10 @@ fn file(day_number: usize) -> String {
 }
 
 fn main() {
-    let solutions: [Box<dyn Solution>; 1] = [Box::new(Day1 { input: file(1) })];
+    let solutions: [Box<dyn Solution>; 2] = [
+        Box::new(Day1 { input: file(1) }),
+        Box::new(Day3 { input: file(3) }),
+    ];
 
     match env::args()
         .nth(1)
